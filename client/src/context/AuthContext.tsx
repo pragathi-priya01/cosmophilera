@@ -37,7 +37,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Set default axios base URL for backend API calls
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://cosmophilera-server.onrender.com/api";
 axios.defaults.baseURL = API_URL;
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -73,19 +73,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           const res = await axios.get("/auth/profile", {
             timeout: 5000, // Explicitly timeout auth check after 5 seconds
             headers: {
-              Authorization: `Bearer ${storedToken}`
-            }
+              Authorization: `Bearer ${storedToken}`,
+            },
           });
 
           if (res.data.success) {
             setUser(res.data.user);
-            localStorage.setItem("cosmophilera_user", JSON.stringify(res.data.user));
+            localStorage.setItem(
+              "cosmophilera_user",
+              JSON.stringify(res.data.user),
+            );
           }
         } catch (error: any) {
-          console.error("Authentication initialization verification failed:", error);
-          
+          console.error(
+            "Authentication initialization verification failed:",
+            error,
+          );
+
           // Clear credentials on invalid token (401 Unauthorized) or corrupt JSON format
-          const isInvalidToken = error instanceof SyntaxError || error.response?.status === 401;
+          const isInvalidToken =
+            error instanceof SyntaxError || error.response?.status === 401;
           if (isInvalidToken) {
             localStorage.removeItem("cosmophilera_token");
             localStorage.removeItem("cosmophilera_user");
@@ -258,4 +265,3 @@ export const useAuth = () => {
   }
   return context;
 };
-
