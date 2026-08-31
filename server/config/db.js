@@ -1,4 +1,3 @@
-javascript;
 import mongoose from "mongoose";
 import Country from "../models/Country.js";
 import { countriesData } from "./seedData.js";
