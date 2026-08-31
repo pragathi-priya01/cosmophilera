@@ -1,16 +1,16 @@
-import mongoose from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
-import Country from '../models/Country.js';
-import { countriesData } from './seedData.js';
-
-let mongoServer = null;
+javascript;
+import mongoose from "mongoose";
+import Country from "../models/Country.js";
+import { countriesData } from "./seedData.js";
 
 export const seedDatabaseProgrammatically = async () => {
   try {
     console.log("Seeding MongoDB database with 35 complete countries...");
     await Country.deleteMany({});
     const seededCountries = await Country.insertMany(countriesData);
-    console.log(`Successfully seeded ${seededCountries.length} complete countries in MongoDB.`);
+    console.log(
+      `Successfully seeded ${seededCountries.length} complete countries in MongoDB.`,
+    );
     return seededCountries;
   } catch (error) {
     console.error("Error seeding MongoDB database:", error.message);
@@ -20,30 +20,24 @@ export const seedDatabaseProgrammatically = async () => {
 
 const connectDB = async () => {
   try {
-    const dbUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/cosmophilera';
-    console.log(`Attempting to connect to configured MongoDB...`);
-    
+    const dbUri = process.env.MONGO_URI;
+
+    if (!dbUri) {
+      throw new Error("MONGO_URI is not defined");
+    }
+
+    console.log("Attempting to connect to MongoDB Atlas...");
+
     const conn = await mongoose.connect(dbUri, {
-      serverSelectionTimeoutMS: 3000
+      serverSelectionTimeoutMS: 10000,
     });
-    
+
     console.log(`MongoDB Connected: ${conn.connection.host}`);
+
     await seedDatabaseProgrammatically();
   } catch (error) {
-    console.warn(`Connection to configured MongoDB failed: ${error.message}`);
-    console.log("Starting in-memory MongoDB Server fallback...");
-    
-    try {
-      mongoServer = await MongoMemoryServer.create();
-      const memoryUri = mongoServer.getUri();
-      console.log(`In-memory MongoDB Server started at: ${memoryUri}`);
-      
-      const conn = await mongoose.connect(memoryUri);
-      console.log(`MongoDB Connected (In-Memory Fallback): ${conn.connection.host}`);
-      await seedDatabaseProgrammatically();
-    } catch (memError) {
-      console.warn(`Could not start in-memory database: ${memError.message}. Running server in DB-free preset mode.`);
-    }
+    console.error(`MongoDB connection failed: ${error.message}`);
+    throw error;
   }
 };
 
